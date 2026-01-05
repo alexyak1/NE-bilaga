@@ -2,6 +2,7 @@
 
 A step-by-step tax preparation wizard for Swedish sole traders (enskild firma) to prepare their NE-bilaga, following the official Skatteverket form structure.
 
+<img width="837" height="800" alt="Screenshot 2026-01-05 at 14 42 21" src="https://github.com/user-attachments/assets/30e046d0-4e59-477a-9ea8-f3412ca76b90" />
 ## Tech Stack
 
 - **Backend**: PHP 8.3 with FPM
