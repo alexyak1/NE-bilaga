@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NE-bilaga Förberedelse | Enskild Firma</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/styles.css">
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="/js/utils/format.js"></script>
+    <script src="/js/utils/calculations.js"></script>
+    <script src="/js/components/progress-steps.js"></script>
+    <script src="/js/components/input-field.js"></script>
+    <script src="/js/components/help-tooltip.js"></script>
+    <script src="/js/app.js"></script>
+</head>
+<body>
+    <div class="app-container" x-data="wizardApp()">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="hsl(var(--primary))"/>
+                    <path d="M8 16L13 21L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>NE-bilaga</span>
+            </div>
+        </header>
+
+        <!-- Progress Steps -->
+        <div class="progress-container" x-show="currentStep > 0">
+            <template x-for="(step, index) in steps" :key="index">
+                <div class="progress-step" 
+                     :class="{ 
+                         'active': currentStep === index + 1, 
+                         'completed': currentStep > index + 1 
+                     }">
+                    <div class="step-indicator">
+                        <span x-show="currentStep <= index + 1" x-text="index + 1"></span>
+                        <svg x-show="currentStep > index + 1" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M3 8L6 11L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="step-label" x-text="step.label"></span>
+                </div>
+            </template>
+        </div>
+
+        <!-- Main Content -->
+        <main class="wizard-content">
+            <!-- Step 0: Welcome -->
+            <div x-show="currentStep === 0" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="welcome-card">
+                    <div class="welcome-icon">
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="30" stroke="hsl(var(--primary))" stroke-width="2"/>
+                            <path d="M32 18V46M18 32H46" stroke="hsl(var(--primary))" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h1>Förbered din NE-bilaga</h1>
+                    <p class="welcome-intro">
+                        Denna guide hjälper dig som enskild näringsidkare att förbereda din NE-bilaga 
+                        enligt Skatteverkets blankett – steg för steg.
+                    </p>
+                    
+                    <div class="info-box">
+                        <div class="info-icon">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M10 6V6.5M10 9V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <p>
+                            <strong>Observera:</strong> Detta är ett hjälpverktyg för att förstå och förbereda dina siffror. 
+                            Den ersätter inte professionell skatterådgivning.
+                        </p>
+                    </div>
+
+                    <button class="btn-primary" @click="nextStep()">
+                        Börja förbereda
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10H16M16 10L10 4M16 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 1: Intäkter (R1-R2) -->
+            <div x-show="currentStep === 1" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card">
+                    <div class="step-header">
+                        <span class="step-badge">Resultaträkning</span>
+                        <h2>Intäkter</h2>
+                    </div>
+                    <p class="step-description">
+                        Ange din totala försäljning under räkenskapsåret.
+                    </p>
+
+                    <div class="input-group">
+                        <label for="R1" class="input-label">
+                            R1 – Momspliktiga intäkter
+                            <button class="help-trigger" @click="showHelp('R1')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R1" x-model="formData.R1" @input="formatInput($event, 'R1')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Försäljning med moms (25%, 12%, 6%)</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R2" class="input-label">
+                            R2 – Momsfria intäkter
+                            <button class="help-trigger" @click="showHelp('R2')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R2" x-model="formData.R2" @input="formatInput($event, 'R2')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Försäljning utan moms (t.ex. export)</p>
+                    </div>
+
+                    <div class="summary-row" x-show="getTotalIntakter() > 0">
+                        <span>Totala intäkter:</span>
+                        <span class="summary-value" x-text="formatCurrency(getTotalIntakter())"></span>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="nextStep()">Fortsätt</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Kostnader (R5-R8) -->
+            <div x-show="currentStep === 2" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card">
+                    <div class="step-header">
+                        <span class="step-badge">Resultaträkning</span>
+                        <h2>Kostnader</h2>
+                    </div>
+                    <p class="step-description">
+                        Ange dina kostnader fördelat på kategori.
+                    </p>
+
+                    <div class="input-group">
+                        <label for="R5" class="input-label">
+                            R5 – Varor, material och tjänster
+                            <button class="help-trigger" @click="showHelp('R5')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R5" x-model="formData.R5" @input="formatInput($event, 'R5')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R6" class="input-label">
+                            R6 – Övriga externa kostnader
+                            <button class="help-trigger" @click="showHelp('R6')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R6" x-model="formData.R6" @input="formatInput($event, 'R6')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Hyra, el, telefon, försäkring, resor m.m.</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R7" class="input-label">
+                            R7 – Anställd personal
+                            <button class="help-trigger" @click="showHelp('R7')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R7" x-model="formData.R7" @input="formatInput($event, 'R7')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Löner och sociala avgifter för anställda</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R8" class="input-label">
+                            R8 – Räntekostnader
+                            <button class="help-trigger" @click="showHelp('R8')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R8" x-model="formData.R8" @input="formatInput($event, 'R8')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-row" x-show="getTotalKostnader() > 0">
+                        <span>Totala kostnader (exkl. avskrivningar):</span>
+                        <span class="summary-value negative" x-text="formatCurrency(getTotalKostnader())"></span>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="nextStep()">Fortsätt</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Avskrivningar & Lager (R10 + Lager) -->
+            <div x-show="currentStep === 3" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card">
+                    <div class="step-header">
+                        <span class="step-badge">Resultaträkning</span>
+                        <h2>Avskrivningar & Lager</h2>
+                    </div>
+                    <p class="step-description">
+                        Ange avskrivningar på inventarier och eventuell lagerförändring.
+                    </p>
+
+                    <div class="input-group">
+                        <label for="R10" class="input-label">
+                            R10 – Avskrivningar
+                            <button class="help-trigger" @click="showHelp('R10')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R10" x-model="formData.R10" @input="formatInput($event, 'R10')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Värdeminskning på maskiner och inventarier</p>
+                    </div>
+
+                    <div class="divider">
+                        <span>Varulager</span>
+                    </div>
+
+                    <div class="inventory-visual" x-show="parseNumber(formData.inventoryStart) > 0 || parseNumber(formData.inventoryEnd) > 0">
+                        <div class="inventory-box start">
+                            <span class="inventory-label">1 jan</span>
+                            <span class="inventory-value" x-text="formatCurrency(parseNumber(formData.inventoryStart))"></span>
+                        </div>
+                        <div class="inventory-arrow">
+                            <svg width="40" height="20" viewBox="0 0 40 20" fill="none">
+                                <path d="M0 10H36M36 10L28 2M36 10L28 18" stroke="hsl(var(--primary))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span class="inventory-change" :class="{ 
+                                'positive': getInventoryAdjustment() > 0,
+                                'negative': getInventoryAdjustment() < 0
+                            }" x-text="formatInventoryChange()"></span>
+                        </div>
+                        <div class="inventory-box end">
+                            <span class="inventory-label">31 dec</span>
+                            <span class="inventory-value" x-text="formatCurrency(parseNumber(formData.inventoryEnd))"></span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="inventoryStart" class="input-label">
+                            Ingående lager (1 jan)
+                            <button class="help-trigger" @click="showHelp('inventoryStart')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="inventoryStart" x-model="formData.inventoryStart" @input="formatInput($event, 'inventoryStart')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="inventoryEnd" class="input-label">
+                            Utgående lager (31 dec)
+                            <button class="help-trigger" @click="showHelp('inventoryEnd')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="inventoryEnd" x-model="formData.inventoryEnd" @input="formatInput($event, 'inventoryEnd')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="nextStep()">Fortsätt</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Bokfört Resultat (R11) -->
+            <div x-show="currentStep === 4" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card">
+                    <div class="step-header">
+                        <span class="step-badge">Resultaträkning</span>
+                        <h2>Bokfört Resultat</h2>
+                    </div>
+                    <p class="step-description">
+                        Så här beräknas ditt bokförda resultat (R11).
+                    </p>
+
+                    <div class="calculation-breakdown">
+                        <div class="calc-row">
+                            <span class="calc-label">Intäkter (R1 + R2)</span>
+                            <span class="calc-value positive" x-text="formatCurrency(getTotalIntakter())"></span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Kostnader (R5-R8)</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(getTotalKostnader())"></span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Avskrivningar (R10)</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(parseNumber(formData.R10))"></span>
+                        </div>
+                        <div class="calc-row" x-show="getInventoryAdjustment() !== 0">
+                            <span class="calc-label">Lagerförändring</span>
+                            <span class="calc-value" :class="{
+                                'positive': getInventoryAdjustment() > 0,
+                                'negative': getInventoryAdjustment() < 0
+                            }" x-text="(getInventoryAdjustment() >= 0 ? '+' : '−') + formatCurrency(Math.abs(getInventoryAdjustment()))"></span>
+                        </div>
+                        <div class="calc-row total">
+                            <span class="calc-label">R11 – Bokfört resultat</span>
+                            <span class="calc-value" x-text="formatCurrency(getR11())"></span>
+                        </div>
+                    </div>
+
+                    <div class="info-box success" x-show="getR11() > 0">
+                        <p>Ditt bokförda resultat är <strong x-text="formatCurrency(getR11())"></strong>. Nu ska vi göra skattemässiga justeringar.</p>
+                    </div>
+                    <div class="info-box warning" x-show="getR11() <= 0">
+                        <p>Ditt bokförda resultat är <strong x-text="formatCurrency(getR11())"></strong>. Du har ett underskott i bokföringen.</p>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="nextStep()">Fortsätt</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Skattemässiga Justeringar (R13-R16) -->
+            <div x-show="currentStep === 5" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card">
+                    <div class="step-header">
+                        <span class="step-badge">Skattemässiga justeringar</span>
+                        <h2>Justeringar</h2>
+                    </div>
+                    <p class="step-description">
+                        Justera för skillnader mellan bokföring och skatteregler. Lämna tomt om inget finns.
+                    </p>
+
+                    <div class="input-group">
+                        <label for="R13" class="input-label">
+                            R13 – Ej avdragsgilla kostnader
+                            <button class="help-trigger" @click="showHelp('R13')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R13" x-model="formData.R13" @input="formatInput($event, 'R13')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Representation, böter, gåvor m.m. (läggs till)</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R14" class="input-label">
+                            R14 – Ej skattepliktiga intäkter
+                            <button class="help-trigger" @click="showHelp('R14')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R14" x-model="formData.R14" @input="formatInput($event, 'R14')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Skattefria bidrag, försäkringsersättningar (dras av)</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R16" class="input-label">
+                            R16 – Ej bokförda avdragsgilla kostnader
+                            <button class="help-trigger" @click="showHelp('R16')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R16" x-model="formData.R16" @input="formatInput($event, 'R16')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Glömda avdragsgilla kostnader (dras av)</p>
+                    </div>
+
+                    <div class="calculation-breakdown compact">
+                        <div class="calc-row">
+                            <span class="calc-label">R11 – Bokfört resultat</span>
+                            <span class="calc-value" x-text="formatCurrency(getR11())"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R13) > 0">
+                            <span class="calc-label">+ R13 Ej avdragsgilla</span>
+                            <span class="calc-value positive" x-text="'+' + formatCurrency(parseNumber(formData.R13))"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R14) > 0">
+                            <span class="calc-label">− R14 Ej skattepliktiga</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(parseNumber(formData.R14))"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R16) > 0">
+                            <span class="calc-label">− R16 Ej bokförda avdrag</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(parseNumber(formData.R16))"></span>
+                        </div>
+                        <div class="calc-row total">
+                            <span class="calc-label">R17/R21 – Resultat</span>
+                            <span class="calc-value" x-text="formatCurrency(getR21())"></span>
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="nextStep()">Fortsätt</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6: Avdrag & Egenavgifter (R34, R38, R40-R43) -->
+            <div x-show="currentStep === 6" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card">
+                    <div class="step-header">
+                        <span class="step-badge">Avdrag & Avgifter</span>
+                        <h2>Avdrag & Egenavgifter</h2>
+                    </div>
+                    <p class="step-description">
+                        Ange eventuella avsättningar och egenavgifter från föregående år.
+                    </p>
+
+                    <div class="divider">
+                        <span>Avsättningar</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R34" class="input-label">
+                            R34 – Periodiseringsfond
+                            <button class="help-trigger" @click="showHelp('R34')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R34" x-model="formData.R34" @input="formatInput($event, 'R34')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Max 30% av R21 (<span x-text="formatCurrency(Math.round(getR21() * 0.3))"></span>)</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R38" class="input-label">
+                            R38 – Pensionssparavdrag
+                            <button class="help-trigger" @click="showHelp('R38')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R38" x-model="formData.R38" @input="formatInput($event, 'R38')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                        <p class="input-help">Inbetalning till privat pensionssparande</p>
+                    </div>
+
+                    <div class="divider">
+                        <span>Egenavgifter föregående år</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R40" class="input-label">
+                            R40 – Debiterade egenavgifter
+                            <button class="help-trigger" @click="showHelp('R40')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R40" x-model="formData.R40" @input="formatInput($event, 'R40')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="R41" class="input-label">
+                            R41 – Påförda egenavgifter
+                            <button class="help-trigger" @click="showHelp('R41')">?</button>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="R41" x-model="formData.R41" @input="formatInput($event, 'R41')" placeholder="0" inputmode="numeric">
+                            <span class="input-suffix">kr</span>
+                        </div>
+                    </div>
+
+                    <div class="calculation-breakdown compact">
+                        <div class="calc-row">
+                            <span class="calc-label">R21 – Resultat</span>
+                            <span class="calc-value" x-text="formatCurrency(getR21())"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R34) > 0">
+                            <span class="calc-label">− R34 Periodiseringsfond</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(parseNumber(formData.R34))"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R38) > 0">
+                            <span class="calc-label">− R38 Pensionsspar</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(parseNumber(formData.R38))"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R38) > 0">
+                            <span class="calc-label">+ R39 Särskild löneskatt (24,26%)</span>
+                            <span class="calc-value positive" x-text="'+' + formatCurrency(getR39())"></span>
+                        </div>
+                        <div class="calc-row" x-show="parseNumber(formData.R40) > 0 || parseNumber(formData.R41) > 0">
+                            <span class="calc-label">+ R40/R41 Egenavg. föreg. år</span>
+                            <span class="calc-value positive" x-text="'+' + formatCurrency(parseNumber(formData.R40) + parseNumber(formData.R41))"></span>
+                        </div>
+                        <div class="calc-row subtotal">
+                            <span class="calc-label">R42 – Före egenavgifter</span>
+                            <span class="calc-value" x-text="formatCurrency(getR42())"></span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">− R43 Årets egenavgifter (28,97%)</span>
+                            <span class="calc-value negative" x-text="'−' + formatCurrency(getR43())"></span>
+                        </div>
+                        <div class="calc-row total" x-show="getR47() > 0">
+                            <span class="calc-label">R47 – Överskott</span>
+                            <span class="calc-value" x-text="formatCurrency(getR47())"></span>
+                        </div>
+                        <div class="calc-row total warning" x-show="getR48() > 0">
+                            <span class="calc-label">R48 – Underskott</span>
+                            <span class="calc-value" x-text="formatCurrency(getR48())"></span>
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="calculateAndPreview()">
+                            Se NE-bilaga
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M4 10H16M16 10L10 4M16 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 7: NE Preview -->
+            <div x-show="currentStep === 7" x-transition:enter="step-enter" x-transition:leave="step-leave">
+                <div class="step-card wide">
+                    <h2>NE-bilaga Förhandsvisning</h2>
+                    <p class="step-description">
+                        Så här skulle dina uppgifter placeras på NE-bilagan.
+                    </p>
+
+                    <div class="ne-preview-table">
+                        <!-- Resultaträkning -->
+                        <div class="ne-section">
+                            <h3>Resultaträkning</h3>
+                            <div class="ne-row" x-show="parseNumber(formData.R1) > 0">
+                                <span class="ne-field">R1</span>
+                                <span class="ne-label">Momspliktiga intäkter</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R1))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R2) > 0">
+                                <span class="ne-field">R2</span>
+                                <span class="ne-label">Momsfria intäkter</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R2))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R5) > 0">
+                                <span class="ne-field">R5</span>
+                                <span class="ne-label">Varor, material, tjänster</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R5))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R6) > 0">
+                                <span class="ne-field">R6</span>
+                                <span class="ne-label">Övriga externa kostnader</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R6))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R7) > 0">
+                                <span class="ne-field">R7</span>
+                                <span class="ne-label">Anställd personal</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R7))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R10) > 0">
+                                <span class="ne-field">R10</span>
+                                <span class="ne-label">Avskrivningar</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R10))"></span>
+                            </div>
+                            <div class="ne-row highlight">
+                                <span class="ne-field">R11</span>
+                                <span class="ne-label">Bokfört resultat</span>
+                                <span class="ne-value" x-text="formatCurrency(getR11())"></span>
+                            </div>
+                        </div>
+
+                        <!-- Skattemässiga justeringar -->
+                        <div class="ne-section">
+                            <h3>Skattemässiga justeringar</h3>
+                            <div class="ne-row">
+                                <span class="ne-field">R12</span>
+                                <span class="ne-label">Bokfört resultat</span>
+                                <span class="ne-value" x-text="formatCurrency(getR11())"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R13) > 0">
+                                <span class="ne-field">R13</span>
+                                <span class="ne-label">Ej avdragsgilla kostnader</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R13))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R14) > 0">
+                                <span class="ne-field">R14</span>
+                                <span class="ne-label">Ej skattepliktiga intäkter</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R14))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R16) > 0">
+                                <span class="ne-field">R16</span>
+                                <span class="ne-label">Ej bokförda avdrag</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R16))"></span>
+                            </div>
+                            <div class="ne-row highlight">
+                                <span class="ne-field">R17</span>
+                                <span class="ne-label">Sammanlagt resultat</span>
+                                <span class="ne-value" x-text="formatCurrency(getR17())"></span>
+                            </div>
+                            <div class="ne-row highlight">
+                                <span class="ne-field">R21</span>
+                                <span class="ne-label">Min andel av resultatet</span>
+                                <span class="ne-value" x-text="formatCurrency(getR21())"></span>
+                            </div>
+                        </div>
+
+                        <!-- Avdrag och egenavgifter -->
+                        <div class="ne-section">
+                            <h3>Avdrag och egenavgifter</h3>
+                            <div class="ne-row" x-show="parseNumber(formData.R34) > 0">
+                                <span class="ne-field">R34</span>
+                                <span class="ne-label">Periodiseringsfond</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R34))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R38) > 0">
+                                <span class="ne-field">R38</span>
+                                <span class="ne-label">Pensionssparavdrag</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R38))"></span>
+                            </div>
+                            <div class="ne-row" x-show="getR39() > 0">
+                                <span class="ne-field">R39</span>
+                                <span class="ne-label">Särskild löneskatt</span>
+                                <span class="ne-value" x-text="formatCurrency(getR39())"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R40) > 0">
+                                <span class="ne-field">R40</span>
+                                <span class="ne-label">Debiterade egenavgifter föreg. år</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R40))"></span>
+                            </div>
+                            <div class="ne-row" x-show="parseNumber(formData.R41) > 0">
+                                <span class="ne-field">R41</span>
+                                <span class="ne-label">Påförda egenavgifter föreg. år</span>
+                                <span class="ne-value" x-text="formatCurrency(parseNumber(formData.R41))"></span>
+                            </div>
+                            <div class="ne-row">
+                                <span class="ne-field">R42</span>
+                                <span class="ne-label">Resultat före egenavgifter</span>
+                                <span class="ne-value" x-text="formatCurrency(getR42())"></span>
+                            </div>
+                            <div class="ne-row">
+                                <span class="ne-field">R43</span>
+                                <span class="ne-label">Årets beräknade egenavgifter</span>
+                                <span class="ne-value" x-text="formatCurrency(getR43())"></span>
+                            </div>
+                        </div>
+
+                        <!-- Slutligt resultat -->
+                        <div class="ne-section">
+                            <h3>Slutligt resultat</h3>
+                            <div class="ne-row highlight" x-show="getR47() > 0">
+                                <span class="ne-field">R47</span>
+                                <span class="ne-label">Överskott av näringsverksamhet</span>
+                                <span class="ne-value large" x-text="formatCurrency(getR47())"></span>
+                            </div>
+                            <div class="ne-row highlight warning" x-show="getR48() > 0">
+                                <span class="ne-field">R48</span>
+                                <span class="ne-label">Underskott av näringsverksamhet</span>
+                                <span class="ne-value large" x-text="formatCurrency(getR48())"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="success-message" x-show="getR47() > 0">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                            <circle cx="24" cy="24" r="22" stroke="hsl(var(--primary))" stroke-width="2"/>
+                            <path d="M14 24L21 31L34 17" stroke="hsl(var(--primary))" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Bra jobbat!</h3>
+                        <p>Ditt överskott på <strong x-text="formatCurrency(getR47())"></strong> ska föras över till INK1 (din inkomstdeklaration) och beskattas som inkomst av näringsverksamhet.</p>
+                    </div>
+
+                    <div class="success-message warning" x-show="getR48() > 0">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                            <circle cx="24" cy="24" r="22" stroke="hsl(var(--warning))" stroke-width="2"/>
+                            <path d="M24 14V28M24 34V34.5" stroke="hsl(var(--warning))" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <h3>Underskott</h3>
+                        <p>Ditt underskott på <strong x-text="formatCurrency(getR48())"></strong> kan rullas framåt till nästa år. Kontakta en skatterådgivare för mer information.</p>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-secondary" @click="prevStep()">Tillbaka</button>
+                        <button class="btn-primary" @click="startOver()">
+                            Börja om
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10C17 13.866 13.866 17 10 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M3 6V10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Help Modal -->
+        <div class="modal-overlay" x-show="helpVisible" x-transition:enter="fade-enter" x-transition:leave="fade-leave" @click.self="hideHelp()">
+            <div class="modal-content" x-show="helpVisible" x-transition:enter="modal-enter" x-transition:leave="modal-leave">
+                <button class="modal-close" @click="hideHelp()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M6 6L18 18M6 18L18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <h3 x-text="helpContent.title"></h3>
+                <p x-text="helpContent.description"></p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Ett hjälpverktyg för enskilda näringsidkare. Ersätter inte professionell rådgivning.</p>
+        </footer>
+    </div>
+</body>
+</html>
