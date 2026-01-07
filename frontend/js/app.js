@@ -68,6 +68,9 @@ function wizardApp() {
         isLoading: false,
         error: null,
         
+        // PDF export state
+        isExporting: false,
+        
         /**
          * Navigate to next step
          */
@@ -262,6 +265,146 @@ function wizardApp() {
          */
         hideHelp() {
             this.helpVisible = false;
+        },
+        
+        /**
+         * Export NE-bilaga preview to PDF using jsPDF directly
+         */
+        exportToPDF() {
+            if (this.isExporting) return;
+            
+            this.isExporting = true;
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                // Get values
+                const fmt = (n) => formatCurrency(n);
+                const R1 = parseNumber(this.formData.R1);
+                const R2 = parseNumber(this.formData.R2);
+                const R5 = parseNumber(this.formData.R5);
+                const R6 = parseNumber(this.formData.R6);
+                const R7 = parseNumber(this.formData.R7);
+                const R10 = parseNumber(this.formData.R10);
+                const R13 = parseNumber(this.formData.R13);
+                const R11 = this.getR11();
+                const R43 = this.getR43();
+                const R47 = this.getR47();
+                
+                // Page settings
+                const pageWidth = 210;
+                const margin = 20;
+                const contentWidth = pageWidth - 2 * margin;
+                let y = margin;
+                
+                // Title
+                doc.setFontSize(22);
+                doc.setTextColor(17, 17, 17);
+                doc.text('NE-bilaga Sammanställning', margin, y);
+                y += 8;
+                
+                // Date
+                doc.setFontSize(10);
+                doc.setTextColor(102, 102, 102);
+                doc.text(`Genererad: ${new Date().toLocaleDateString('sv-SE')}`, margin, y);
+                y += 15;
+                
+                // Helper function to add a section
+                const addSection = (title, rows) => {
+                    // Section header
+                    doc.setFontSize(12);
+                    doc.setTextColor(102, 102, 102);
+                    doc.text(title, margin, y);
+                    y += 2;
+                    doc.setDrawColor(26, 86, 219);
+                    doc.setLineWidth(0.5);
+                    doc.line(margin, y, margin + contentWidth, y);
+                    y += 8;
+                    
+                    // Rows
+                    doc.setFontSize(11);
+                    rows.forEach(([code, label, value]) => {
+                        // Code (blue)
+                        doc.setTextColor(26, 86, 219);
+                        doc.setFont(undefined, 'bold');
+                        doc.text(code, margin, y);
+                        
+                        // Label (black)
+                        doc.setTextColor(51, 51, 51);
+                        doc.setFont(undefined, 'normal');
+                        doc.text(label, margin + 20, y);
+                        
+                        // Value (right aligned)
+                        doc.setFont(undefined, 'bold');
+                        const valueWidth = doc.getTextWidth(value);
+                        doc.text(value, margin + contentWidth - valueWidth, y);
+                        
+                        y += 7;
+                    });
+                    
+                    y += 5;
+                };
+                
+                // Build rows
+                const resultatRows = [];
+                if (R1 > 0) resultatRows.push(['R1', 'Momspliktiga intäkter', fmt(R1)]);
+                if (R2 > 0) resultatRows.push(['R2', 'Momsfria intäkter', fmt(R2)]);
+                if (R5 > 0) resultatRows.push(['R5', 'Varor, material, tjänster', fmt(R5)]);
+                if (R6 > 0) resultatRows.push(['R6', 'Övriga externa kostnader', fmt(R6)]);
+                if (R7 > 0) resultatRows.push(['R7', 'Personalkostnader', fmt(R7)]);
+                if (R10 > 0) resultatRows.push(['R10', 'Avskrivningar', fmt(R10)]);
+                resultatRows.push(['R11', 'Bokfört resultat', fmt(R11)]);
+                
+                const justeringRows = [['R12', 'Bokfört resultat', fmt(R11)]];
+                if (R13 > 0) justeringRows.push(['R13', 'Ej avdragsgilla kostnader', fmt(R13)]);
+                justeringRows.push(['R17', 'Sammanlagt resultat', fmt(R11 + R13)]);
+                justeringRows.push(['R21', 'Min andel av resultatet', fmt(R11 + R13)]);
+                
+                const avdragRows = [
+                    ['R42', 'Resultat före egenavgifter', fmt(R11 + R13)],
+                    ['R43', 'Årets beräknade egenavgifter', fmt(R43)],
+                ];
+                
+                const resultatSlutRows = [['R47', 'Överskott av näringsverksamhet', fmt(R47)]];
+                
+                // Add sections
+                addSection('RESULTATRÄKNING', resultatRows);
+                addSection('SKATTEMÄSSIGA JUSTERINGAR', justeringRows);
+                addSection('AVDRAG OCH EGENAVGIFTER', avdragRows);
+                addSection('SLUTLIGT RESULTAT', resultatSlutRows);
+                
+                // Summary box
+                y += 5;
+                doc.setFillColor(232, 245, 233);
+                doc.setDrawColor(76, 175, 80);
+                doc.rect(margin, y, contentWidth, 25, 'FD');
+                
+                y += 8;
+                doc.setFontSize(12);
+                doc.setTextColor(46, 125, 50);
+                doc.setFont(undefined, 'bold');
+                doc.text(`Överskott att deklarera: ${fmt(R47)}`, margin + 5, y);
+                
+                y += 7;
+                doc.setFontSize(9);
+                doc.setTextColor(102, 102, 102);
+                doc.setFont(undefined, 'normal');
+                doc.text('Detta belopp ska föras över till INK1 och beskattas som inkomst av näringsverksamhet.', margin + 5, y);
+                
+                // Save the PDF
+                doc.save(`NE-bilaga-${new Date().toISOString().slice(0,10)}.pdf`);
+                
+            } catch (err) {
+                console.error('PDF export failed:', err);
+                alert('Kunde inte skapa PDF. Försök igen.');
+            } finally {
+                this.isExporting = false;
+            }
         },
         
         /**
