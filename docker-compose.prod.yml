@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: ne-bilaga_nginx
+    ports:
+      - "8081:80"  # Changed from 8080 to avoid conflict with yakomoto
+    volumes:
+      - ./frontend:/var/www/frontend:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - ne-bilaga
+    restart: always
+
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: ne-bilaga_php
+    volumes:
+      - ./api:/var/www/api
+    networks:
+      - ne-bilaga
+    restart: always
+
+networks:
+  ne-bilaga:
+    driver: bridge
